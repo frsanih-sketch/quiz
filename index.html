@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كويزات المحاضرة الثانية: مكونات الغلاف الجوي والتركيب الطبقي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            skybrand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+    }
+    .chem {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-30 backdrop-blur bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">بنك أسئلة المحاضرة الثانية</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">مكونات الغلاف الجوي والتركيب الطبقي (200 سؤال)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition">
+          <span id="themeLabel">الوضع الليلي</span>
+        </button>
+        <button id="resetAllBtn" type="button" class="px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-xs sm:text-sm font-semibold transition">
+          إعادة ضبط
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- بطاقة الإحصائيات السريعة -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="text-xs text-slate-500 dark:text-slate-400">إجمالي الأسئلة</div>
+        <div class="text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-1">200</div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="text-xs text-slate-500 dark:text-slate-400">الأسئلة المجابة</div>
+        <div id="statAnswered" class="text-2xl font-extrabold mt-1">0</div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="text-xs text-slate-500 dark:text-slate-400">الإجابات الصحيحة</div>
+        <div id="statCorrect" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="text-xs text-slate-500 dark:text-slate-400">الأخطاء للمراجعة</div>
+        <div id="statWrong" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">0</div>
+      </div>
+    </section>
+
+    <!-- لوحة التحكم والفلاتر -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <!-- اختيار القسم -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+          <button id="tabMcq" type="button" class="px-4 py-2 rounded-lg text-sm font-bold transition bg-sky-600 text-white shadow-sm">
+            القسم الأول: اختيار من متعدد (100)
+          </button>
+          <button id="tabTf" type="button" class="px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60">
+            القسم الثاني: صح وخطأ (100)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="modeSelect" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="practice">وضع التدريب (إظهار فوري)</option>
+            <option value="exam">وضع الاختبار (حساب الدرجة النهائية)</option>
+          </select>
+
+          <button id="shuffleBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold transition">
+            خلط الأسئلة
+          </button>
+
+          <button id="reviewErrorsBtn" type="button" class="px-3.5 py-2 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-sm font-semibold transition">
+            مراجعة الأخطاء فقط
+          </button>
+        </div>
+      </div>
+
+      <!-- فلتر المحاور / المجموعات -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex-1">
+          <label for="topicSelect" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">المحور / المجموعة</label>
+          <select id="topicSelect" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+        </div>
+
+        <div class="flex items-end gap-2">
+          <button id="finishExamBtn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+            إنهاء الاختبار وعرض النتيجة
+          </button>
+          <button id="clearFilterBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            عرض الكل
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط التقدم -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span id="progressLabel">السؤال 1 من 100</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div id="progressBar" class="h-full bg-sky-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- صندوق نتيجة الاختبار -->
+    <section id="examResultBox" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-6 border-2 border-sky-500 shadow-md fade-in space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold">نتيجة الاختبار</h2>
+          <p id="examSummaryText" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+        </div>
+        <div id="examScoreBadge" class="px-5 py-3 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-2xl font-extrabold"></div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="reviewMistakesFromResult" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition">
+          مراجعة الأخطاء الآن
+        </button>
+        <button id="closeResultBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          العودة للأسئلة
+        </button>
+      </div>
+    </section>
+
+    <!-- بطاقة السؤال الحالي -->
+    <section id="quizCard" class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm fade-in space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="qBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300"></span>
+        <span id="qTopicBadge" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+      </div>
+
+      <h2 id="qText" class="text-lg sm:text-xl font-bold leading-relaxed"></h2>
+
+      <div id="optionsContainer" class="grid grid-cols-1 gap-3"></div>
+
+      <div id="feedbackBox" class="hidden rounded-xl p-4 text-sm font-semibold border"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <button id="prevBtn" type="button" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold transition disabled:opacity-40">
+          السابق
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="jumpGridToggle" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition">
+            خريطة الأسئلة
+          </button>
+          <button id="nextBtn" type="button" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition disabled:opacity-40">
+            التالي
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- خريطة التنقل السريع بين الأسئلة -->
+    <section id="questionGridSection" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-extrabold">الانتقال السريع</h3>
+        <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></i> صحيح</span>
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></i> خطأ</span>
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-slate-300 dark:bg-slate-700 inline-block"></i> لم يُجب</span>
+        </div>
+      </div>
+      <div id="questionGrid" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-20 gap-2"></div>
+    </section>
+
+    <!-- رسالة إشعار داخلية بديلة عن alert -->
+    <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold shadow-lg"></div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // بيانات بنك الأسئلة (100 اختيار من متعدد + 100 صح وخطأ)
+    // مع توضيح الرموز الكيميائية وتصحيح تشوهات OCR الواضحة
+    // =========================================================================
+    const MCQ_TOPICS = [
+      'الكل',
+      '1. الطقس والمناخ ومقدمة الغلاف الجوي',
+      '2. مكونات الغلاف الجوي الأساسية والرموز الكيميائية',
+      '3. المكونات المتغيرة: CO2 وبخار الماء والعوالق',
+      '4. الأوزون والميثان',
+      '5. مدى الغلاف الجوي والضغط الجوي القياسي',
+      '6. التركيب الحراري وطبقات الغلاف الجوي الأربع'
+    ];
+
+    const TF_GROUPS = [
+      'الكل',
+      'المجموعة 1 (1 - 20): الطقس والمناخ والرموز الأساسية',
+      'المجموعة 2 (21 - 40): الغازات المتغيرة وبخار الماء',
+      'المجموعة 3 (41 - 60): العوالق والأوزون وثقب الأوزون',
+      'المجموعة 4 (61 - 80): الميثان والضغط الجوي القياسي',
+      'المجموعة 5 (81 - 100): طبقات الغلاف الجوي والحرارة'
+    ];
+
+    const MCQ_QUESTIONS = [
+      // 1. الطقس والمناخ ومقدمة الغلاف الجوي (1-8)
+      { id: 'mcq-1', num: 1, topic: MCQ_TOPICS[1], q: 'ما هو التعريف الصحيح لـ «الطقس»؟', opts: ['وصف لمظاهر الجو لفترة طويلة', 'حالة الجو في وقت معين', 'دراسة إحصائية لفترات طويلة', 'متوسط حرارة 30 سنة'], ans: 1 },
+      { id: 'mcq-2', num: 2, topic: MCQ_TOPICS[1], q: 'ما هو التعريف الصحيح لـ «المناخ»؟', opts: ['حالة الجو في لحظة معينة', 'تغير الضغط خلال اليوم', 'وصف لمظاهر الطقس لفترة طويلة لمنطقة معينة', 'كمية الأمطار ليوم واحد'], ans: 2 },
+      { id: 'mcq-3', num: 3, topic: MCQ_TOPICS[1], q: 'يعتمد المناخ على دراسة المعلومات الإحصائية المتوفرة لـ:', opts: ['ساعة واحدة', 'يوم واحد', 'أسبوع واحد', 'فترات طويلة'], ans: 3 },
+      { id: 'mcq-4', num: 4, topic: MCQ_TOPICS[1], q: 'معنى العبارة: "Climate is what you expect, but weather is what you get":', opts: ['الطقس ما تتوقعه والمناخ ما تحصل عليه', 'المناخ ما تتوقعه والطقس ما تحصل عليه', 'الاثنان متطابقان', 'لا يمكن توقع المناخ'], ans: 1 },
+      { id: 'mcq-5', num: 5, topic: MCQ_TOPICS[1], q: 'الغلاف الجوي مقارنة بحجم الكرة الأرضية هو:', opts: ['طبقة رقيقة جداً', 'أكبر من الأرض بمرتين', 'مساوٍ لنصف قطر الأرض', 'طبقة صلبة'], ans: 0 },
+      { id: 'mcq-6', num: 6, topic: MCQ_TOPICS[1], q: 'توجد 99% من كثافة الغلاف الجوي ضمن:', opts: ['5.5 كلم', '11 كلم', '30 كلم القريبة من سطح الأرض', '50 كلم'], ans: 2 },
+      { id: 'mcq-7', num: 7, topic: MCQ_TOPICS[1], q: 'من وظائف الغلاف الجوي الرئيسية:', opts: ['منع تكون السحب', 'حمايتنا من الأشعة فوق البنفسجية الضارة', 'زيادة حروق الشمس', 'تثبيت حرارة الفضاء'], ans: 1 },
+      { id: 'mcq-8', num: 8, topic: MCQ_TOPICS[1], q: 'ما نسبة سطح الأرض المغطى بالماء حسب المحاضرة؟', opts: ['50%', '65%', '75%', '90%'], ans: 2 },
+
+      // 2. مكونات الغلاف الجوي الأساسية والرموز الكيميائية (9-23)
+      { id: 'mcq-9', num: 9, topic: MCQ_TOPICS[2], q: 'نسبة غاز النيتروجين (N₂) في الغلاف الجوي تقريباً:', opts: ['21%', '78%', '1%', '0.0387%'], ans: 1 },
+      { id: 'mcq-10', num: 10, topic: MCQ_TOPICS[2], q: 'نسبة غاز الأكسجين (O₂) في الغلاف الجوي تقريباً:', opts: ['78%', '1%', '21%', '0.9%'], ans: 2 },
+      { id: 'mcq-11', num: 11, topic: MCQ_TOPICS[2], q: 'الغاز الذي يشكل حوالي 1% من الغلاف الجوي هو:', opts: ['الميثان', 'ثاني أكسيد الكربون', 'الأرجون (Argon)', 'الهيليوم'], ans: 2 },
+      { id: 'mcq-12', num: 12, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز ثاني أكسيد الكربون هو:', opts: ['CO', 'CO₂', 'CH₄', 'O₃'], ans: 1 },
+      { id: 'mcq-13', num: 13, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز الميثان هو:', opts: ['CH₄', 'CO₂', 'NH₃', 'H₂O'], ans: 0 },
+      { id: 'mcq-14', num: 14, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز الأوزون هو:', opts: ['O₂', 'O₃', 'NO₂', 'SO₂'], ans: 1 },
+      { id: 'mcq-15', num: 15, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز أول أكسيد الكربون هو:', opts: ['CO₂', 'CO', 'SO₂', 'He'], ans: 1 },
+      { id: 'mcq-16', num: 16, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز الأمونيا هو:', opts: ['NO', 'N₂O', 'NH₃', 'H₂'], ans: 2 },
+      { id: 'mcq-17', num: 17, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز أكسيد النيتروجين هو:', opts: ['NO', 'NO₂', 'N₂O', 'NH₃'], ans: 0 },
+      { id: 'mcq-18', num: 18, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز أكسيد النيتروز هو:', opts: ['NO', 'N₂O', 'NO₂', 'NH₃'], ans: 1 },
+      { id: 'mcq-19', num: 19, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز ثاني أكسيد الكبريت هو:', opts: ['SO₂', 'NO₂', 'NO', 'CO₂'], ans: 0 },
+      { id: 'mcq-20', num: 20, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز ثاني أكسيد النيتروجين هو:', opts: ['N₂O', 'NO₂', 'SO₂', 'NH₃'], ans: 1 },
+      { id: 'mcq-21', num: 21, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز الهيدروجين هو:', opts: ['He', 'H₂', 'H₂O', 'O₂'], ans: 1 },
+      { id: 'mcq-22', num: 22, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي لغاز الهيليوم هو:', opts: ['H₂', 'He', 'Ar', 'O₃'], ans: 1 },
+      { id: 'mcq-23', num: 23, topic: MCQ_TOPICS[2], q: 'الرمز الكيميائي للماء هو:', opts: ['H₂O', 'H₂', 'O₂', 'O₃'], ans: 0 },
+
+      // 3. المكونات المتغيرة (24-43)
+      { id: 'mcq-24', num: 24, topic: MCQ_TOPICS[3], q: 'أي مما يلي يُعد من الغازات المتغيرة في الغلاف الجوي؟', opts: ['النيتروجين فقط', 'الأكسجين فقط', 'CO₂ وبخار الماء والأوزون', 'الأرجون والنيتروجين'], ans: 2 },
+      { id: 'mcq-25', num: 25, topic: MCQ_TOPICS[3], q: 'تبلغ نسبة غاز ثاني أكسيد الكربون (CO₂) في الغلاف الجوي تقريباً:', opts: ['1%', '0.0387% (387 ppm)', '1.7 ppm', '15 ppm'], ans: 1 },
+      { id: 'mcq-26', num: 26, topic: MCQ_TOPICS[3], q: 'يمتاز غاز CO₂ بأنه ذو أهمية إخبارية لما له من أثر على:', opts: ['التغير المناخي للعالم', 'ثقب الأوزون', 'الضغط القياسي', 'حركة المد والجزر'], ans: 0 },
+      { id: 'mcq-27', num: 27, topic: MCQ_TOPICS[3], q: 'يمتلك غاز CO₂ كفاءة عالية في:', opts: ['عكس الضوء فقط', 'امتصاص أشعة الشمس', 'توليد الأكسجين', 'تبريد السطح'], ans: 1 },
+      { id: 'mcq-28', num: 28, topic: MCQ_TOPICS[3], q: 'تشير الدراسات إلى زيادة بمعدل ثابت في نسبة CO₂ منذ عام:', opts: ['1900', '1940', '1960', '2000'], ans: 2 },
+      { id: 'mcq-29', num: 29, topic: MCQ_TOPICS[3], q: 'المحطة التي قيس فيها تركيز CO₂ بالرسم البياني في المحاضرة هي:', opts: ['القاهرة', 'ماونا لوا هاواي (Mauna Loa, Hawaii)', 'جنيف', 'باريس'], ans: 1 },
+      { id: 'mcq-30', num: 30, topic: MCQ_TOPICS[3], q: 'أي مما يلي من مصادر غاز ثاني أكسيد الكربون؟', opts: ['التنفس والتحلل العضوي والبراكين', 'أجهزة التبريد فقط', 'بخاخات العطور', 'زراعة الأرز فقط'], ans: 0 },
+      { id: 'mcq-31', num: 31, topic: MCQ_TOPICS[3], q: 'أي مما يلي ليس من مصادر غاز CO₂؟', opts: ['البراكين', 'التنفس', 'الاحتراق الطبيعي والصناعي', 'تكثف بخار الماء'], ans: 3 },
+      { id: 'mcq-32', num: 32, topic: MCQ_TOPICS[3], q: 'زيادة نسبة CO₂ في الجو تساعد في زيادة:', opts: ['الاحتباس الحراري', 'ثقب الأوزون', 'الأكسجين', 'كثافة الميزوسفير'], ans: 0 },
+      { id: 'mcq-33', num: 33, topic: MCQ_TOPICS[3], q: 'من أهم مسببات زيادة غاز CO₂ في السنوات الأخيرة:', opts: ['زيادة الغابات', 'الاحتراقات الصناعية والتصحر', 'قلة السكان', 'انخفاض درجة الحرارة'], ans: 1 },
+      { id: 'mcq-34', num: 34, topic: MCQ_TOPICS[3], q: 'تتراوح نسبة بخار الماء في الغلاف الجوي حسب شريحة (7) ما بين:', opts: ['0 - 4%', '10 - 15%', '20 - 25%', '50 - 60%'], ans: 0 },
+      { id: 'mcq-35', num: 35, topic: MCQ_TOPICS[3], q: 'تتراوح نسبة الماء (H₂O) المتغيرة على سطح الأرض حسب شريحة (4) ما بين:', opts: ['0 - 5%', '10 - 20%', '21 - 30%', '40 - 50%'], ans: 0 },
+      { id: 'mcq-36', num: 36, topic: MCQ_TOPICS[3], q: 'المكون المسؤول عن تكون السحب والهطول هو:', opts: ['الأرجون', 'بخار الماء', 'الميثان', 'الأوزون'], ans: 1 },
+      { id: 'mcq-37', num: 37, topic: MCQ_TOPICS[3], q: 'بخار الماء يمتص ويطلق طاقة عند تغير حالته بين:', opts: ['السائل والصلب والغاز', 'الضوء والحرارة', 'الكهرباء والمغناطيسية', 'الأكسجين والأوزون'], ans: 0 },
+      { id: 'mcq-38', num: 38, topic: MCQ_TOPICS[3], q: 'ماذا يحدث لبخار الماء مع الارتفاع؟', opts: ['يزداد بسرعة', 'يبقى ثابتاً', 'يتناقص بسرعة', 'يتضاعف'], ans: 2 },
+      { id: 'mcq-39', num: 39, topic: MCQ_TOPICS[3], q: 'يتحرك الماء في دورة مستمرة بين:', opts: ['المحيطات وسطح الأرض والغلاف الجوي', 'الفضاء والميزوسفير فقط', 'الثرموسفير والأرض', 'الأوزون والستراتوسفير'], ans: 0 },
+      { id: 'mcq-40', num: 40, topic: MCQ_TOPICS[3], q: 'تعرّف «العوالق» بأنها:', opts: ['غازات خاملة فقط', 'جزيئات صغيرة جداً صلبة أو سائلة', 'بخار ماء نقي', 'أشعة فوق بنفسجية'], ans: 1 },
+      { id: 'mcq-41', num: 41, topic: MCQ_TOPICS[3], q: 'أي مما يلي من أمثلة العوالق؟', opts: ['الغبار والملح البحري والرماد والدخان', 'الأرجون والنيتروجين', 'الأكسجين فقط', 'الهيليوم'], ans: 0 },
+      { id: 'mcq-42', num: 42, topic: MCQ_TOPICS[3], q: 'من أمثلة الجزيئات الحيوية ضمن العوالق:', opts: ['حبوب اللقاح', 'الأمونيا', 'الميثان', 'الأرجون'], ans: 0 },
+      { id: 'mcq-43', num: 43, topic: MCQ_TOPICS[3], q: 'ترتبط العوالق بالعمليات الطبيعية والبشرية مثل:', opts: ['البراكين والعواصف الترابية ودخان المصانع', 'المد والجزر فقط', 'انكسار الضوء', 'الجاذبية'], ans: 0 },
+
+      // 4. الأوزون والميثان (44-62)
+      { id: 'mcq-44', num: 44, topic: MCQ_TOPICS[4], q: 'يتكون جزيء الأوزون (O₃) من:', opts: ['ذرة أكسجين', 'ذرتي أكسجين', 'ثلاث ذرات أكسجين', 'أربع ذرات أكسجين'], ans: 2 },
+      { id: 'mcq-45', num: 45, topic: MCQ_TOPICS[4], q: 'يُعتبر الأوزون «جيداً» في طبقة:', opts: ['التروبوسفير', 'الستراتوسفير', 'الميزوسفير', 'الثرموسفير'], ans: 1 },
+      { id: 'mcq-46', num: 46, topic: MCQ_TOPICS[4], q: 'يُعتبر الأوزون «سيئاً» في طبقة:', opts: ['التروبوسفير', 'الستراتوسفير', 'الثرموسفير', 'الأكسوسفير'], ans: 0 },
+      { id: 'mcq-47', num: 47, topic: MCQ_TOPICS[4], q: 'نسبة الأوزون في طبقة الستراتوسفير تقدر بحوالي:', opts: ['0.15 ppm', '1.7 ppm', '15 ppm', '387 ppm'], ans: 2 },
+      { id: 'mcq-48', num: 48, topic: MCQ_TOPICS[4], q: 'نسبة الأوزون في طبقة التروبوسفير تقدر بحوالي:', opts: ['0.15 ppm', '1.7 ppm', '15 ppm', '78%'], ans: 0 },
+      { id: 'mcq-49', num: 49, topic: MCQ_TOPICS[4], q: 'يحمي غاز الأوزون الحياة من الأشعة فوق البنفسجية التي تسبب:', opts: ['الزلازل', 'حروق الشمس', 'الأمطار الحمضية', 'انخفاض الضغط'], ans: 1 },
+      { id: 'mcq-50', num: 50, topic: MCQ_TOPICS[4], q: 'المركبات الكيميائية المسببة لنقص الأوزون مشتقة من:', opts: ['الكلور والفلور والكربون (CFCs)', 'الصوديوم والبوتاسيوم', 'الحديد والنحاس', 'النيتروجين والهيليوم'], ans: 0 },
+      { id: 'mcq-51', num: 51, topic: MCQ_TOPICS[4], q: 'يكثر استخدام مركبات الكلوروفلوروكربونات (CFCs) في:', opts: ['أجهزة التبريد وبخاخات العطور', 'محطات المياه', 'الألواح الشمسية', 'مصانع الورق'], ans: 0 },
+      { id: 'mcq-52', num: 52, topic: MCQ_TOPICS[4], q: 'يتواجد ثقب الأوزون بشكل رئيسي فوق:', opts: ['خط الاستواء', 'القطب الجنوبي', 'الصحراء الكبرى', 'أوروبا'], ans: 1 },
+      { id: 'mcq-53', num: 53, topic: MCQ_TOPICS[4], q: 'تم اكتشاف وجود ثقب الأوزون في القطب الشمالي عام:', opts: ['1960', '1987', '2001', '2011'], ans: 3 },
+      { id: 'mcq-54', num: 54, topic: MCQ_TOPICS[4], q: 'وحدة قياس إجمالي الأوزون في خريطة ثقب الأوزون هي:', opts: ['المليبار', 'وحدة دوبسون (Dobson units)', 'الفهرنهايت', 'الباسكال'], ans: 1 },
+      { id: 'mcq-55', num: 55, topic: MCQ_TOPICS[4], q: 'تاريخ الصورة الموضحة لثقب الأوزون في القطب الجنوبي بالمحاضرة هو:', opts: ['4 October 2001', '10 May 2011', '1 January 1960', '15 March 2020'], ans: 0 },
+      { id: 'mcq-56', num: 56, topic: MCQ_TOPICS[4], q: 'الاتفاقية الدولية للحد من زيادة مساحة ثقب الأوزون هي:', opts: ['بروتوكول كيوتو', 'بروتوكول مونتريال', 'اتفاقية باريس', 'ميثاق جنيف'], ans: 1 },
+      { id: 'mcq-57', num: 57, topic: MCQ_TOPICS[4], q: 'تبلغ كمية غاز الميثان (CH₄) في الغلاف الجوي:', opts: ['0.15 ppm', '1.7 ppm', '15 ppm', '387 ppm'], ans: 1 },
+      { id: 'mcq-58', num: 58, topic: MCQ_TOPICS[4], q: 'يزيد غاز الميثان بمعدل:', opts: ['0.01 ppm', '0.15 ppm', '1.7 ppm', '15 ppm'], ans: 0 },
+      { id: 'mcq-59', num: 59, topic: MCQ_TOPICS[4], q: 'من مصادر غاز الميثان المذكورة في المحاضرة:', opts: ['روث المواشي والأراضي الرطبة وزراعة الأرز', 'بخاخات العطور', 'أجهزة التبريد', 'البراكين فقط'], ans: 0 },
+      { id: 'mcq-60', num: 60, topic: MCQ_TOPICS[4], q: 'كذلك ينتج غاز الميثان عن:', opts: ['آبار النفط ومناجم الفحم وخطوط أنابيب البترول', 'تبخر ماء البحر', 'تآكل الأوزون', 'إشعاع الشمس'], ans: 0 },
+      { id: 'mcq-61', num: 61, topic: MCQ_TOPICS[4], q: 'ينتج غاز الميثان في بيئات:', opts: ['الأكسجين المنخفضة', 'الأكسجين العالية جداً', 'الثرموسفير', 'الفضاء'], ans: 0 },
+      { id: 'mcq-62', num: 62, topic: MCQ_TOPICS[4], q: 'قوة الاحتباس الحراري في غاز الميثان مقارنة بثاني أكسيد الكربون:', opts: ['أقل بكثير', 'متساوية', 'تزيد عنها (أقوى)', 'معدومة'], ans: 2 },
+
+      // 5. مدى الغلاف الجوي والضغط الجوي القياسي (63-76)
+      { id: 'mcq-63', num: 63, topic: MCQ_TOPICS[5], q: 'النهاية العلوية للغلاف الجوي:', opts: ['عند 50 كلم بالضبط', 'لا يوجد لها حد معين أو ثابت', 'عند 100 كلم بالضبط', 'عند 11 كلم'], ans: 1 },
+      { id: 'mcq-64', num: 64, topic: MCQ_TOPICS[5], q: 'كثافة الهواء كلما ازداد الارتفاع:', opts: ['تزداد بشدة', 'تقل بشكل كبير وسريع', 'تبقى ثابتة', 'تتضاعف'], ans: 1 },
+      { id: 'mcq-65', num: 65, topic: MCQ_TOPICS[5], q: 'نصف الغلاف الجوي (50%) يوجد تقريباً تحت ارتفاع:', opts: ['1.5 كلم', '5.5 - 5.6 كلم', '11 كلم', '30 كلم'], ans: 1 },
+      { id: 'mcq-66', num: 66, topic: MCQ_TOPICS[5], q: 'معدل النقصان لقيمة الضغط الجوي مع الارتفاع هو معدل:', opts: ['ثابت', 'غير ثابت', 'تصاعدي', 'صفري'], ans: 1 },
+      { id: 'mcq-67', num: 67, topic: MCQ_TOPICS[5], q: 'يتصف الهواء بأنه:', opts: ['غير قابل للانضغاط', 'قابل للانضغاط بشدة', 'صلب في الطبقات السفلى', 'سائل عند السطح'], ans: 1 },
+      { id: 'mcq-68', num: 68, topic: MCQ_TOPICS[5], q: 'الضغط الجوي القياسي عند مستوى سطح البحر بوحدة المليبار (mb) هو:', opts: ['500 mb', '1000 mb', '1013.25 mb', '29.92 mb'], ans: 2 },
+      { id: 'mcq-69', num: 69, topic: MCQ_TOPICS[5], q: 'الضغط الجوي القياسي عند مستوى سطح البحر بوحدة الهيكتوباسكال (hPa) هو:', opts: ['1013.25 hPa', '29.92 hPa', '500 hPa', '100 hPa'], ans: 0 },
+      { id: 'mcq-70', num: 70, topic: MCQ_TOPICS[5], q: 'الضغط الجوي القياسي عند مستوى سطح البحر بوحدة بوصة الزئبق (in. Hg) هو:', opts: ['1013.25 in.Hg', '29.92 in.Hg', '5.5 in.Hg', '50 in.Hg'], ans: 1 },
+      { id: 'mcq-71', num: 71, topic: MCQ_TOPICS[5], q: 'الهواء الأكثر كثافة يوجد:', opts: ['في الميزوسفير', 'في الثرموسفير', 'عند سطح الأرض', 'في أعلى الستراتوسفير'], ans: 2 },
+      { id: 'mcq-72', num: 72, topic: MCQ_TOPICS[5], q: 'يقل الضغط بشكل كبير قريباً من سطح الأرض ثم:', opts: ['يرتفع فجأة', 'تقل نسبة النقصان كلما ارتفعنا للطبقات العليا', 'يبقى عند 500 mb', 'يتوقف عن النقصان'], ans: 1 },
+      { id: 'mcq-73', num: 73, topic: MCQ_TOPICS[5], q: 'عند ضغط جوي يقارب 1 mb قرب 50 كلم، نسبة الغلاف الجوي تحت هذا الارتفاع:', opts: ['50%', '90%', '99%', '99.9%'], ans: 3 },
+      { id: 'mcq-74', num: 74, topic: MCQ_TOPICS[5], q: 'عند ضغط جوي يقارب 10 mb قرب 30 كلم، نسبة الغلاف الجوي تحت هذا الارتفاع:', opts: ['50%', '90%', '99%', '99.9%'], ans: 2 },
+      { id: 'mcq-75', num: 75, topic: MCQ_TOPICS[5], q: 'عند ضغط جوي يقارب 100 mb نسبة الغلاف الجوي تحت هذا الارتفاع تقريباً:', opts: ['50%', '90%', '99%', '99.9%'], ans: 1 },
+      { id: 'mcq-76', num: 76, topic: MCQ_TOPICS[5], q: 'تقع قمة جبل إيفرست (Mt. Everest) حسب الرسم البياني أسفل ارتفاع:', opts: ['10 كلم (قرب 300 mb)', '30 كلم', '50 كلم', '90 كلم'], ans: 0 },
+
+      // 6. التركيب الحراري وطبقات الغلاف الجوي الأربع (77-100)
+      { id: 'mcq-77', num: 77, topic: MCQ_TOPICS[6], q: 'يتم التسخين في طبقة التروبوسفير بواسطة:', opts: ['غاز الأوزون', 'سطح الأرض', 'الرياح الشمسية', 'النيازك'], ans: 1 },
+      { id: 'mcq-78', num: 78, topic: MCQ_TOPICS[6], q: 'سمك طبقة التروبوسفير عند خط الاستواء تقريباً:', opts: ['8 كلم', '11 كلم', '16 كلم', '50 كلم'], ans: 2 },
+      { id: 'mcq-79', num: 79, topic: MCQ_TOPICS[6], q: 'سمك طبقة التروبوسفير عند القطبين الشمالي والجنوبي تقريباً:', opts: ['8 كلم', '11 كلم', '16 كلم', '30 كلم'], ans: 0 },
+      { id: 'mcq-80', num: 80, topic: MCQ_TOPICS[6], q: 'متوسط سمك طبقة التروبوسفير هو:', opts: ['5.5 كلم', '11 كلم', '30 كلم', '50 كلم'], ans: 1 },
+      { id: 'mcq-81', num: 81, topic: MCQ_TOPICS[6], q: 'تحدث أغلب الظواهر الجوية والطقس في طبقة:', opts: ['التروبوسفير', 'الستراتوسفير', 'الميزوسفير', 'الثرموسفير'], ans: 0 },
+      { id: 'mcq-82', num: 82, topic: MCQ_TOPICS[6], q: 'تنتج الظواهر الجوية في التروبوسفير عن:', opts: ['الخلط الرأسي والأفقي للهواء', 'الأوزون', 'انعدام الجاذبية', 'قلة الجزيئات'], ans: 0 },
+      { id: 'mcq-83', num: 83, topic: MCQ_TOPICS[6], q: 'تقل درجة الحرارة مع الارتفاع في طبقة:', opts: ['التروبوسفير والميزوسفير', 'الستراتوسفير والثرموسفير', 'الستراتوسفير فقط', 'الثرموسفير فقط'], ans: 0 },
+      { id: 'mcq-84', num: 84, topic: MCQ_TOPICS[6], q: 'معدل نقصان درجة الحرارة للهواء الجاف (dry air) في التروبوسفير:', opts: ['6.5°C / km', '10°C / km', '3.6°C / km', '1°C / km'], ans: 1 },
+      { id: 'mcq-85', num: 85, topic: MCQ_TOPICS[6], q: 'معدل نقصان درجة الحرارة للهواء المشبع (saturated air) في التروبوسفير:', opts: ['10°C / km', '6.5°C / km', '3.6°C / km', '15°C / km'], ans: 1 },
+      { id: 'mcq-86', num: 86, topic: MCQ_TOPICS[6], q: 'معدل نقصان درجة الحرارة بوحدة الفهرنهايت المذكور في التروبوسفير:', opts: ['10 deg / km', '3.6 deg / km', '6.5 deg / km', '1.5 deg / km'], ans: 1 },
+      { id: 'mcq-87', num: 87, topic: MCQ_TOPICS[6], q: 'الحد العلوي لطبقة التروبوسفير عند حوالي 11 كلم يُسمى:', opts: ['التروبوبوز (Tropopause)', 'الستراتوبوز', 'الميزوبوز', 'الأيونوسفير'], ans: 0 },
+      { id: 'mcq-88', num: 88, topic: MCQ_TOPICS[6], q: 'تزيد درجة الحرارة مع الارتفاع في طبقة الستراتوسفير بسبب:', opts: ['قربها من الأرض', 'وجود غاز الأوزون الذي يمتص أشعة الشمس', 'الخلط الرأسي', 'كثافة الهواء العالية'], ans: 1 },
+      { id: 'mcq-89', num: 89, topic: MCQ_TOPICS[6], q: 'يمتد ارتفاع طبقة الستراتوسفير تقريباً ما بين:', opts: ['0 - 11 كلم', '15 - 50 كلم', '50 - 90 كلم', '90 - 400 كلم'], ans: 1 },
+      { id: 'mcq-90', num: 90, topic: MCQ_TOPICS[6], q: 'من وسائل دراسة طبقة الستراتوسفير:', opts: ['بالونات الطقس والطائرات عالية الارتفاع والأقمار الصناعية', 'الغواصات', 'السفن', 'الحفارات'], ans: 0 },
+      { id: 'mcq-91', num: 91, topic: MCQ_TOPICS[6], q: 'الحد الفاصل بين الستراتوسفير والميزوسفير يُسمى:', opts: ['التروبوبوز', 'الستراتوبوز (Stratopause)', 'الميزوبوز', 'الأيونوسفير'], ans: 1 },
+      { id: 'mcq-92', num: 92, topic: MCQ_TOPICS[6], q: 'الطبقة التي تتواجد فيها أقل درجة حرارة للغلاف الجوي هي:', opts: ['التروبوسفير', 'الستراتوسفير', 'الميزوسفير', 'الثرموسفير'], ans: 2 },
+      { id: 'mcq-93', num: 93, topic: MCQ_TOPICS[6], q: 'لا يوجد مصدر تسخين مباشر لطبقة الميزوسفير لعدم وجود:', opts: ['سطح ولا غاز أوزون', 'نيتروجين', 'أكسجين', 'رياح شمسية'], ans: 0 },
+      { id: 'mcq-94', num: 94, topic: MCQ_TOPICS[6], q: 'قيمة الضغط الجوي في طبقة الميزوسفير:', opts: ['مرتفعة جداً', 'صغيرة جداً', 'تساوي 1013 mb', 'تساوي 500 mb'], ans: 1 },
+      { id: 'mcq-95', num: 95, topic: MCQ_TOPICS[6], q: 'الدراسات الجارية على طبقة الميزوسفير:', opts: ['كثيرة جداً', 'قليلة جداً', 'مكتملة تماماً', 'تتركز على الغواصات'], ans: 1 },
+      { id: 'mcq-96', num: 96, topic: MCQ_TOPICS[6], q: 'الحد الفاصل بين الميزوسفير والثرموسفير يُسمى:', opts: ['التروبوبوز', 'الستراتوبوز', 'الميزوبوز (Mesopause)', 'الأيونوسفير'], ans: 2 },
+      { id: 'mcq-97', num: 97, topic: MCQ_TOPICS[6], q: 'تبدأ طبقة الثرموسفير من نهاية طبقة:', opts: ['التروبوسفير', 'الستراتوسفير', 'الميزوسفير', 'الأكسوسفير'], ans: 2 },
+      { id: 'mcq-98', num: 98, topic: MCQ_TOPICS[6], q: 'تزيد درجة الحرارة مع الارتفاع مرة أخرى في طبقة:', opts: ['التروبوسفير', 'الميزوسفير', 'الثرموسفير', 'التروبوبوز'], ans: 2 },
+      { id: 'mcq-99', num: 99, topic: MCQ_TOPICS[6], q: 'تُعرّف درجة الحرارة في الثرموسفير بـ:', opts: ['متوسط السرعة التي تتحرك بها الجزيئات', 'كمية الأوزون', 'كمية بخار الماء', 'الضغط الجوي'], ans: 0 },
+      { id: 'mcq-100', num: 100, topic: MCQ_TOPICS[6], q: 'لو أخرج رجل فضاء يده في طبقة الثرموسفير فإنه:', opts: ['ستحترق فوراً', 'لن يشعر بالحرارة لعدم وجود جزيئات موصلة للحرارة', 'ستتجمد فوراً', 'سترتفع درجة حرارتها بسبب الضغط'], ans: 1 }
+    ];
+
+    const TF_RAW = [
+      [1, 'الطقس هو حالة الجو في وقت معين.', true],
+      [2, 'المناخ هو حالة الجو في وقت معين.', false],
+      [3, 'المناخ يصف مظاهر الطقس لفترة طويلة من الزمن لمنطقة معينة.', true],
+      [4, 'الطقس يعتمد على دراسة المعلومات الإحصائية المتوفرة لفترات طويلة.', false],
+      [5, 'تعني عبارة "Climate is what you expect, but weather is what you get" أن المناخ هو التوقع والطقس هو الواقع.', true],
+      [6, 'الغلاف الجوي هو طبقة سميكة جداً تفوق حجم الكرة الأرضية.', false],
+      [7, 'الغلاف الجوي طبقة رقيقة بالمقارنة مع حجم الكرة الأرضية.', true],
+      [8, 'توجد 99% من كثافة الغلاف الجوي في الـ 30 كلم القريبة من سطح الأرض.', true],
+      [9, 'توجد 99% من كثافة الغلاف الجوي في الـ 5.5 كلم فقط.', false],
+      [10, 'الغلاف الجوي يحتوي على الهواء الذي نتنفسه.', true],
+      [11, 'الغلاف الجوي لا يحمينا من الأشعة فوق البنفسجية الضارة.', false],
+      [12, 'من المعلوم أن 75% من سطح الأرض مغطى بالماء.', true],
+      [13, 'النيتروجين (N₂) يشكل 78% من الغلاف الجوي.', true],
+      [14, 'الأكسجين (O₂) يشكل 78% من الغلاف الجوي.', false],
+      [15, 'الأكسجين (O₂) يشكل 21% من الغلاف الجوي.', true],
+      [16, 'الأرجون يشكل حوالي 1% من الغلاف الجوي.', true],
+      [17, 'ثاني أكسيد الكربون (CO₂) يشكل 1% من الغلاف الجوي.', false],
+      [18, 'الرمز الكيميائي لثاني أكسيد الكربون هو CO₂.', true],
+      [19, 'الرمز الكيميائي للميثان هو CH₄.', true],
+      [20, 'الرمز الكيميائي للأوزون هو O₂.', false],
+      [21, 'الرمز الكيميائي لأول أكسيد الكربون هو CO.', true],
+      [22, 'الرمز الكيميائي للأمونيا هو NH₃.', true],
+      [23, 'الرمز الكيميائي لثاني أكسيد الكبريت هو NO₂.', false],
+      [24, 'الرمز الكيميائي لأكسيد النيتروز هو N₂O.', true],
+      [25, 'الرمز الكيميائي لثاني أكسيد النيتروجين هو SO₂ (ملحوظة: في الملف الأصلي وردت إجابته "صح" رغم أن الصيغة الصحيحة NO₂).', true],
+      [26, 'الرمز الكيميائي لأكسيد النيتروجين هو NO.', true],
+      [27, 'الرمز الكيميائي للهيليوم هو H₂.', false],
+      [28, 'الرمز الكيميائي للهيدروجين هو H₂.', true],
+      [29, 'يُعتبر ثاني أكسيد الكربون من الغازات الثابتة غير المتغيرة.', false],
+      [30, 'يُعتبر ثاني أكسيد الكربون من الغازات المتغيرة في الغلاف الجوي.', true],
+      [31, 'يوجد CO₂ بنسبة صغيرة تقارب 0.0387% (387 ppm).', true],
+      [32, 'لغاز CO₂ كفاءة عالية في امتصاص أشعة الشمس.', true],
+      [33, 'تشير الدراسات إلى انخفاض نسبة CO₂ منذ عام 1960.', false],
+      [34, 'التنفس والتحلل العضوي والبراكين من مصادر غاز CO₂.', true],
+      [35, 'الاحتراق الطبيعي والصناعي لا ينتج غاز CO₂.', false],
+      [36, 'زيادة CO₂ في الجو تزيد من درجة الحرارة والاحتباس الحراري.', true],
+      [37, 'التصحر والاحتراقات الصناعية من أهم مسببات زيادة CO₂.', true],
+      [38, 'تتراوح نسبة بخار الماء في الغلاف الجوي بين (0 - 4% أو 0 - 5%).', true],
+      [39, 'بخار الماء مسؤول عن تكون السحب والهطول.', true],
+      [40, 'بخار الماء لا يمتص أشعة الشمس ولا يساهم في تسخين الغلاف الجوي.', false],
+      [41, 'يمتص بخار الماء ويطلق طاقة عند تغير حالته بين سائل وصلب وغاز.', true],
+      [42, 'يزداد بخار الماء بسرعة مع الارتفاع.', false],
+      [43, 'هناك دورة لبخار الماء بين المحيطات وسطح الأرض والغلاف الجوي.', true],
+      [44, 'العوالق هي جزيئات كبيرة جداً من الصخور فقط.', false],
+      [45, 'العوالق جزيئات صغيرة جداً صلبة أو سائلة.', true],
+      [46, 'الملح البحري والرماد وحبوب اللقاح من أمثلة العوالق.', true],
+      [47, 'العوالق ترتبط فقط بالنشاط البشري ولا علاقة لها بالبراكين.', false],
+      [48, 'يتكون الأوزون (O₃) من ثلاث ذرات أكسجين.', true],
+      [49, 'الأوزون في التروبوسفير يُعتبر جيداً ومفيداً.', false],
+      [50, 'الأوزون في الستراتوسفير يُعتبر جيداً ومفيداً.', true],
+      [51, 'يحمينا الأوزون من الأشعة فوق البنفسجية المسببة لحروق الشمس.', true],
+      [52, 'تقدر نسبة الأوزون في الستراتوسفير بحوالي 15 جزءاً من مليون.', true],
+      [53, 'تقدر نسبة الأوزون في التروبوسفير بحوالي 15 جزءاً من مليون.', false],
+      [54, 'تقدر نسبة الأوزون في التروبوسفير بحوالي 0.15 جزء من مليون.', true],
+      [55, 'مركبات الكلوروفلوروكربونات (CFCs) تسبب نقص كمية الأوزون.', true],
+      [56, 'تكثر مركبات CFCs في أجهزة التبريد وبخاخات العطور.', true],
+      [57, 'يتواجد ثقب الأوزون فوق القطب الجنوبي.', true],
+      [58, 'تم اكتشاف ثقب الأوزون في القطب الشمالي عام 2011.', true],
+      [59, 'غاز الأوزون من الغازات الثابتة في الغلاف الجوي.', false],
+      [60, 'بروتوكول مونتريال وضع للحد من زيادة مساحة ثقب الأوزون.', true],
+      [61, 'تقاس كمية الأوزون الكلية في الخريطة بوحدة دوبسون (Dobson units).', true],
+      [62, 'كمية غاز الميثان في الغلاف الجوي تساوي 1.7 جزء من مليون.', true],
+      [63, 'يزيد غاز الميثان بمعدل 0.01 جزء من مليون.', true],
+      [64, 'الزيادة في غاز الميثان مفهومة بالكامل للعلماء.', false],
+      [65, 'روث المواشي وآبار النفط ومناجم الفحم من مصادر الميثان.', true],
+      [66, 'زراعة الأرز لا تنتج أي غاز ميثان.', false],
+      [67, 'غاز الميثان من غازات الاحتباس الحراري.', true],
+      [68, 'قوة الاحتباس الحراري لغاز الميثان أقل من ثاني أكسيد الكربون.', false],
+      [69, 'يوجد حد معين وثابت في النهاية العلوية للغلاف الجوي.', false],
+      [70, 'تقل كثافة الهواء بشكل كبير وسريع كلما ازداد الارتفاع.', true],
+      [71, 'نصف الغلاف الجوي يوجد تحت ارتفاع 5.5 - 5.6 كلم تقريباً.', true],
+      [72, 'يزداد الضغط الجوي كلما ارتفعنا إلى الأعلى.', false],
+      [73, 'معدل نقصان الضغط الجوي مع الارتفاع غير ثابت.', true],
+      [74, 'الهواء قابل للانضغاط بشدة.', true],
+      [75, 'الضغط الجوي القياسي عند مستوى سطح البحر يساوي 1013.25 مليبار.', true],
+      [76, 'الضغط الجوي القياسي يساوي 1013.25 هيكتوباسكال (hPa).', true],
+      [77, 'الضغط الجوي القياسي يساوي 29.92 بوصة زئبق (in. Hg).', true],
+      [78, 'الهواء عند سطح الأرض هو الأقل كثافة.', false],
+      [79, 'يقل الضغط بشكل كبير قريباً من سطح الأرض ثم تقل نسبة النقصان في الأعلى.', true],
+      [80, 'يتم التسخين في طبقة التروبوسفير بواسطة سطح الأرض.', true],
+      [81, 'سمك التروبوسفير 16 كلم عند الاستواء و8 كلم عند القطبين.', true],
+      [82, 'متوسط سمك طبقة التروبوسفير حوالي 11 كلم.', true],
+      [83, 'تحدث أغلب الظواهر الجوية والطقس في طبقة الستراتوسفير.', false],
+      [84, 'تنتج الظواهر الجوية في التروبوسفير عن الخلط الرأسي والأفقي للهواء.', true],
+      [85, 'تزداد درجة الحرارة مع الارتفاع في طبقة التروبوسفير.', false],
+      [86, 'معدل نقصان الحرارة للهواء الجاف في التروبوسفير هو 10°C لكل كلم (ملحوظة: في الملف الأصلي وردت "صح" بينما القيمة القياسية في الاختيار من متعدد 10°C للجاف و6.5°C للمشبع).', true],
+      [87, 'معدل نقصان الحرارة للهواء المشبع في التروبوسفير هو 6.5°C لكل كلم.', true],
+      [88, 'تقل درجة الحرارة في التروبوسفير حتى حد التروبوبوز (Tropopause).', true],
+      [89, 'تزيد درجة الحرارة مع الارتفاع في طبقة الستراتوسفير.', true],
+      [90, 'غاز الأوزون هو السبب الرئيسي لزيادة الحرارة في الستراتوسفير.', true],
+      [91, 'يمتد ارتفاع طبقة الستراتوسفير بين 15 - 50 كلم تقريباً.', true],
+      [92, 'تدرس الستراتوسفير بواسطة بالونات الطقس والطائرات عالية الارتفاع والأقمار الصناعية.', true],
+      [93, 'تتواجد أعلى درجة حرارة في الغلاف الجوي داخل طبقة الميزوسفير.', false],
+      [94, 'لا يوجد مصدر تسخين مباشر لطبقة الميزوسفير.', true],
+      [95, 'قيمة الضغط الجوي في الميزوسفير صغيرة جداً.', true],
+      [96, 'الدراسات الجارية على طبقة الميزوسفير قليلة جداً.', true],
+      [97, 'تبدأ الثرموسفير من نهاية الميزوسفير ولا يوجد لها حد معين من الأعلى.', true],
+      [98, 'تزيد درجة الحرارة مع الارتفاع مرة أخرى في الثرموسفير.', true],
+      [99, 'تتحرك الغازات في الثرموسفير أسرع بغض النظر عن نسبتها القليلة.', true],
+      [100, 'لو أخرج رجل فضاء يده في الثرموسفير فسيشعر بحرارة شديدة جداً.', false]
+    ];
+
+    const TF_QUESTIONS = TF_RAW.map(([num, q, ansBool]) => {
+      let group = TF_GROUPS[1];
+      if (num > 20 && num <= 40) group = TF_GROUPS[2];
+      else if (num > 40 && num <= 60) group = TF_GROUPS[3];
+      else if (num > 60 && num <= 80) group = TF_GROUPS[4];
+      else if (num > 80) group = TF_GROUPS[5];
+      return {
+        id: `tf-${num}`,
+        num,
+        topic: group,
+        q,
+        opts: ['صح', 'خطأ'],
+        ans: ansBool ? 0 : 1
+      };
+    });
+
+    // =========================================================================
+    // حالة التطبيق وحفظها في localStorage
+    // =========================================================================
+    const STORAGE_KEY = 'atmosphere_quiz_state_v1';
+
+    const defaultState = {
+      section: 'mcq', // 'mcq' | 'tf'
+      mode: 'practice', // 'practice' | 'exam'
+      topic: 'الكل',
+      errorsOnly: false,
+      order: {
+        mcq: MCQ_QUESTIONS.map(q => q.id),
+        tf: TF_QUESTIONS.map(q => q.id)
+      },
+      index: {
+        mcq: 0,
+        tf: 0
+      },
+      answers: {}, // { [id]: chosenIndex }
+      dark: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          order: { ...defaultState.order, ...(parsed.order || {}) },
+          index: { ...defaultState.index, ...(parsed.index || {}) },
+          answers: parsed.answers || {}
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // تجاهل أخطاء التخزين
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', !!state.dark);
+      document.getElementById('themeLabel').textContent = state.dark ? 'الوضع النهاري' : 'الوضع الليلي';
+    }
+
+    function getAllQuestions(section = state.section) {
+      return section === 'mcq' ? MCQ_QUESTIONS : TF_QUESTIONS;
+    }
+
+    function getFilteredQuestions() {
+      const all = getAllQuestions();
+      const map = new Map(all.map(q => [q.id, q]));
+      const ordered = (state.order[state.section] || all.map(q => q.id))
+        .map(id => map.get(id))
+        .filter(Boolean);
+
+      return ordered.filter(q => {
+        const topicOk = state.topic === 'الكل' || q.topic === state.topic;
+        if (!topicOk) return false;
+        if (state.errorsOnly) {
+          const chosen = state.answers[q.id];
+          return chosen !== undefined && chosen !== q.ans;
+        }
+        return true;
+      });
+    }
+
+    function updateStats() {
+      const all = [...MCQ_QUESTIONS, ...TF_QUESTIONS];
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+
+      for (const q of all) {
+        const chosen = state.answers[q.id];
+        if (chosen !== undefined) {
+          answered++;
+          if (chosen === q.ans) correct++;
+          else wrong++;
+        }
+      }
+
+      document.getElementById('statAnswered').textContent = answered;
+      document.getElementById('statCorrect').textContent = correct;
+      document.getElementById('statWrong').textContent = wrong;
+    }
+
+    function populateTopicSelect() {
+      const sel = document.getElementById('topicSelect');
+      const topics = state.section === 'mcq' ? MCQ_TOPICS : TF_GROUPS;
+      if (!topics.includes(state.topic)) state.topic = 'الكل';
+
+      sel.innerHTML = topics
+        .map(t => `<option value="${t}" ${t === state.topic ? 'selected' : ''}>${t}</option>`)
+        .join('');
+    }
+
+    function renderTabs() {
+      const tabMcq = document.getElementById('tabMcq');
+      const tabTf = document.getElementById('tabTf');
+      const activeCls = 'px-4 py-2 rounded-lg text-sm font-bold transition bg-sky-600 text-white shadow-sm';
+      const inactiveCls = 'px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60';
+
+      tabMcq.className = state.section === 'mcq' ? activeCls : inactiveCls;
+      tabTf.className = state.section === 'tf' ? activeCls : inactiveCls;
+    }
+
+    function render() {
+      applyTheme();
+      renderTabs();
+      populateTopicSelect();
+      updateStats();
+
+      document.getElementById('modeSelect').value = state.mode;
+      document.getElementById('finishExamBtn').classList.toggle('hidden', state.mode !== 'exam');
+      document.getElementById('clearFilterBtn').classList.toggle('hidden', !state.errorsOnly && state.topic === 'الكل');
+
+      const reviewBtn = document.getElementById('reviewErrorsBtn');
+      reviewBtn.classList.toggle('ring-2', state.errorsOnly);
+      reviewBtn.classList.toggle('ring-amber-500', state.errorsOnly);
+
+      const list = getFilteredQuestions();
+      const quizCard = document.getElementById('quizCard');
+
+      if (!list.length) {
+        document.getElementById('progressLabel').textContent = '0 أسئلة مطابقة';
+        document.getElementById('progressPercent').textContent = '0%';
+        document.getElementById('progressBar').style.width = '0%';
+        document.getElementById('qBadge').textContent = 'تنبيه';
+        document.getElementById('qTopicBadge').textContent = '';
+        document.getElementById('qText').textContent = state.errorsOnly
+          ? 'لا توجد أسئلة خاطئة مسجلة في هذا القسم/المحور حالياً.'
+          : 'لا توجد أسئلة في هذا الفلتر.';
+        document.getElementById('optionsContainer').innerHTML = '';
+        document.getElementById('feedbackBox').classList.add('hidden');
+        document.getElementById('prevBtn').disabled = true;
+        document.getElementById('nextBtn').disabled = true;
+        document.getElementById('questionGrid').innerHTML = '';
+        return;
+      }
+
+      let idx = state.index[state.section] || 0;
+      if (idx >= list.length) idx = 0;
+      state.index[state.section] = idx;
+
+      const q = list[idx];
+      const chosen = state.answers[q.id];
+      const letters = ['أ', 'ب', 'ج', 'د'];
+
+      const answeredInList = list.filter(item => state.answers[item.id] !== undefined).length;
+      const pct = Math.round((answeredInList / list.length) * 100);
+      document.getElementById('progressLabel').textContent = `السؤال ${idx + 1} من ${list.length} (مجاب: ${answeredInList})`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      document.getElementById('qBadge').textContent =
+        state.section === 'mcq' ? `اختيار من متعدد #${q.num}` : `صح وخطأ #${q.num}`;
+      document.getElementById('qTopicBadge').textContent = q.topic;
+      document.getElementById('qText').textContent = q.q;
+
+      const optsEl = document.getElementById('optionsContainer');
+      optsEl.innerHTML = '';
+
+      q.opts.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        let cls = 'w-full text-right px-4 py-3.5 rounded-xl border text-sm sm:text-base font-semibold transition flex items-center gap-3 ';
+
+        if (state.mode === 'practice' && chosen !== undefined) {
+          if (optIdx === q.ans) {
+            cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200';
+          } else if (optIdx === chosen && chosen !== q.ans) {
+            cls += 'border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200';
+          } else {
+            cls += 'border-slate-200 dark:border-slate-800 opacity-65';
+          }
+        } else if (chosen === optIdx) {
+          cls += 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 ring-2 ring-sky-500/30';
+        } else {
+          cls += 'border-slate-200 dark:border-slate-700 hover:border-sky-400 hover:bg-slate-50 dark:hover:bg-slate-800/70';
+        }
+
+        btn.className = cls;
+        const prefix = state.section === 'mcq' ? `${letters[optIdx]})` : '';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-extrabold shrink-0">${prefix || (optIdx + 1)}</span>
+          <span class="flex-1">${optText}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.answers[q.id] = optIdx;
+          saveState();
+          render();
+        });
+
+        optsEl.appendChild(btn);
+      });
+
+      const feedback = document.getElementById('feedbackBox');
+      if (state.mode === 'practice' && chosen !== undefined) {
+        feedback.classList.remove('hidden');
+        if (chosen === q.ans) {
+          feedback.className = 'rounded-xl p-4 text-sm font-bold border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200';
+          feedback.textContent = 'إجابة صحيحة! أحسنت.';
+        } else {
+          const correctLabel = state.section === 'mcq' ? `${letters[q.ans]}) ${q.opts[q.ans]}` : q.opts[q.ans];
+          feedback.className = 'rounded-xl p-4 text-sm font-bold border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200';
+          feedback.textContent = `إجابة غير صحيحة. الإجابة المعتمدة في الملف هي: ${correctLabel}`;
+        }
+      } else {
+        feedback.classList.add('hidden');
+      }
+
+      document.getElementById('prevBtn').disabled = idx === 0;
+      document.getElementById('nextBtn').disabled = idx === list.length - 1;
+
+      renderGrid(list, idx);
+      quizCard.classList.remove('fade-in');
+      void quizCard.offsetWidth;
+      quizCard.classList.add('fade-in');
+    }
+
+    function renderGrid(list, currentIdx) {
+      const grid = document.getElementById('questionGrid');
+      grid.innerHTML = list.map((q, i) => {
+        const chosen = state.answers[q.id];
+        let bg = 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+        if (chosen !== undefined) {
+          bg = chosen === q.ans
+            ? 'bg-emerald-500 text-white'
+            : 'bg-rose-500 text-white';
+        }
+        const ring = i === currentIdx ? 'ring-2 ring-sky-500 ring-offset-2 dark:ring-offset-slate-900' : '';
+        return `<button type="button" data-idx="${i}" class="grid-jump h-9 rounded-lg text-xs font-extrabold ${bg} ${ring} transition">${q.num}</button>`;
+      }).join('');
+
+      grid.querySelectorAll('.grid-jump').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.index[state.section] = Number(btn.dataset.idx);
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function finishExam() {
+      const list = getFilteredQuestions();
+      if (!list.length) return;
+      let correct = 0;
+      let answered = 0;
+      for (const q of list) {
+        if (state.answers[q.id] !== undefined) {
+          answered++;
+          if (state.answers[q.id] === q.ans) correct++;
+        }
+      }
+      const pct = Math.round((correct / list.length) * 100);
+      document.getElementById('examScoreBadge').textContent = `${correct} / ${list.length} (${pct}%)`;
+      document.getElementById('examSummaryText').textContent =
+        `أجبت على ${answered} سؤالاً من أصل ${list.length} في النطاق الحالي.`;
+      document.getElementById('examResultBox').classList.remove('hidden');
+      document.getElementById('examResultBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // ربط الأحداث
+    // =========================================================================
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      state.dark = !state.dark;
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      state = structuredClone(defaultState);
+      saveState();
+      document.getElementById('examResultBox').classList.add('hidden');
+      showToast('تمت إعادة ضبط التقدم والنتائج.');
+      render();
+    });
+
+    document.getElementById('tabMcq').addEventListener('click', () => {
+      state.section = 'mcq';
+      state.topic = 'الكل';
+      state.errorsOnly = false;
+      document.getElementById('examResultBox').classList.add('hidden');
+      saveState();
+      render();
+    });
+
+    document.getElementById('tabTf').addEventListener('click', () => {
+      state.section = 'tf';
+      state.topic = 'الكل';
+      state.errorsOnly = false;
+      document.getElementById('examResultBox').classList.add('hidden');
+      saveState();
+      render();
+    });
+
+    document.getElementById('modeSelect').addEventListener('change', e => {
+      state.mode = e.target.value;
+      document.getElementById('examResultBox').classList.add('hidden');
+      saveState();
+      render();
+    });
+
+    document.getElementById('topicSelect').addEventListener('change', e => {
+      state.topic = e.target.value;
+      state.index[state.section] = 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      const ids = [...state.order[state.section]];
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      state.order[state.section] = ids;
+      state.index[state.section] = 0;
+      saveState();
+      showToast('تم خلط الأسئلة عشوائياً.');
+      render();
+    });
+
+    document.getElementById('reviewErrorsBtn').addEventListener('click', () => {
+      state.errorsOnly = !state.errorsOnly;
+      state.index[state.section] = 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById('clearFilterBtn').addEventListener('click', () => {
+      state.topic = 'الكل';
+      state.errorsOnly = false;
+      state.index[state.section] = 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (state.index[state.section] > 0) {
+        state.index[state.section]--;
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const list = getFilteredQuestions();
+      if (state.index[state.section] < list.length - 1) {
+        state.index[state.section]++;
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById('jumpGridToggle').addEventListener('click', () => {
+      document.getElementById('questionGridSection').classList.toggle('hidden');
+    });
+
+    document.getElementById('finishExamBtn').addEventListener('click', finishExam);
+
+    document.getElementById('closeResultBtn').addEventListener('click', () => {
+      document.getElementById('examResultBox').classList.add('hidden');
+    });
+
+    document.getElementById('reviewMistakesFromResult').addEventListener('click', () => {
+      document.getElementById('examResultBox').classList.add('hidden');
+      state.mode = 'practice';
+      state.errorsOnly = true;
+      state.index[state.section] = 0;
+      saveState();
+      render();
+    });
+
+    // بدء التشغيل
+    render();
+  </script>
+</body>
+</html>
